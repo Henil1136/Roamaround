@@ -1,0 +1,14 @@
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+
+export default function Navbar() {
+  const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const screen = location.pathname === "/login" ? "login" : location.pathname === "/trips" ? "trips" : "home";
+  const [menuOpen, setMenuOpen] = useState(false);
+  const go = (target) => { navigate(target === "trips" ? "/trips" : target === "login" ? "/login" : "/"); setMenuOpen(false); };
+  const links = [{ id: "home", label: "Home" }, ...(user ? [{ id: "trips", label: "My trips" }] : [])];
+  return <nav className="fixed inset-x-0 top-0 z-50 border-b border-stone-200 bg-white" aria-label="Main navigation"><div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8"><button onClick={() => go("home")} className="flex items-center gap-2.5" aria-label="RoamAround home"><span className="grid size-8 place-items-center border border-stone-400 font-serif text-base font-bold">R</span><span className="font-serif text-lg font-semibold tracking-tight">RoamAround</span></button><div className="hidden items-center gap-1 sm:flex">{links.map((link) => <button key={link.id} onClick={() => go(link.id)} aria-current={screen === link.id ? "page" : undefined} className={`border-b-2 px-3 py-2 text-sm ${screen === link.id ? "border-stone-900 text-stone-950" : "border-transparent text-stone-600 hover:text-stone-950"}`}>{link.label}</button>)}</div><div className="flex items-center gap-2">{user ? <><button onClick={() => go("trips")} className="hidden px-3 py-2 text-sm text-stone-600 hover:text-stone-950 sm:block">{user.name || "Account"}</button><button onClick={async () => { await logout(); go("home"); }} className="hidden border border-stone-300 px-3 py-2 text-sm hover:border-stone-900 sm:block">Sign out</button></> : <button onClick={() => go("login")} className="border border-stone-900 bg-stone-900 px-4 py-2 text-sm text-white hover:bg-stone-700">Sign in</button>}<button onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-label={menuOpen ? "Close menu" : "Open menu"} className="grid size-9 place-items-center border border-stone-300 text-lg sm:hidden">{menuOpen ? "×" : "☰"}</button></div></div>{menuOpen && <div className="border-t border-stone-200 px-5 py-3 sm:hidden">{links.map((link) => <button key={link.id} onClick={() => go(link.id)} className="block w-full px-2 py-3 text-left text-sm">{link.label}</button>)}{user ? <button onClick={async () => { await logout(); go("home"); }} className="block w-full px-2 py-3 text-left text-sm">Sign out</button> : <button onClick={() => go("login")} className="block w-full px-2 py-3 text-left text-sm">Sign in or create account</button>}</div>}</nav>;
+}

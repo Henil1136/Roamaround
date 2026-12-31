@@ -1,0 +1,21 @@
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
+const steps = [
+  ["01", "Set the trip", "Add dates and a budget target that fit your plans."],
+  ["02", "Collect real places", "Add venues you have found, with a source link and your own cost estimate."],
+  ["03", "Keep the details", "Save notes and a checklist, then share your plan with your group."],
+];
+
+export default function HomePage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  return <>
+    <section className="mx-auto grid min-h-[650px] max-w-6xl items-center gap-12 px-5 pb-16 pt-32 sm:px-8 lg:grid-cols-[1.2fr_.8fr]">
+      <div><p className="mb-5 text-xs uppercase tracking-[.2em] text-stone-500">A clear place for your travel plans</p><h1 className="max-w-3xl font-serif text-5xl leading-[1.08] tracking-tight text-stone-950 sm:text-7xl">Plan the trip.<br/><span className="text-stone-500">Keep it real.</span></h1><p className="mt-7 max-w-xl text-base leading-7 text-stone-600">Start with a destination, look up current places on a map, then arrange your picks by day. Keep costs, links and trip details together.</p><div className="mt-8 flex flex-wrap gap-3"><button onClick={() => navigate(user ? "/trips" : "/login")} className="border border-stone-900 bg-stone-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-stone-700">{user ? "Open my trips" : "Start a trip"}</button>{user && <button onClick={() => navigate("/trips")} className="border border-stone-300 px-5 py-3 text-sm font-medium text-stone-800 hover:border-stone-900">Create a plan</button>}</div></div>
+      <div className="relative border border-stone-300 p-6 sm:p-8"><div className="absolute -right-2 -top-2 size-16 border-r border-t border-stone-500"/><p className="text-xs uppercase tracking-[.16em] text-stone-500">Your plan, in one place</p><div className="mt-8 border-l border-stone-300 pl-5"><p className="text-xs text-stone-500">DESTINATION</p><p className="mt-1 font-serif text-2xl">Places you choose</p></div><div className="ml-5 mt-6 border-l border-stone-300 pl-5"><p className="text-xs text-stone-500">DETAILS</p><p className="mt-1 font-serif text-2xl">Links, notes, costs</p></div><div className="ml-10 mt-6 border-l border-stone-300 pl-5"><p className="text-xs text-stone-500">NEXT STEP</p><p className="mt-1 font-serif text-2xl">Open your source</p></div><p className="mt-8 border-t border-stone-200 pt-4 text-xs leading-5 text-stone-500">No listings or availability are implied. Booking and place details come from the sources you choose.</p></div>
+    </section>
+    <section className="border-y border-stone-200 bg-stone-50"><div className="mx-auto grid max-w-6xl gap-px px-5 sm:grid-cols-3 sm:px-8">{steps.map(([number, title, description]) => <article key={number} className="border-stone-200 py-8 sm:border-r sm:px-6 sm:first:pl-0 sm:last:border-0"><p className="text-xs tracking-[.16em] text-stone-400">{number}</p><h2 className="mt-4 font-serif text-2xl text-stone-950">{title}</h2><p className="mt-3 text-sm leading-6 text-stone-600">{description}</p></article>)}</div></section>
+    <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8"><div className="flex flex-wrap items-end justify-between gap-6"><div><p className="mb-3 text-xs uppercase tracking-[.18em] text-stone-500">Find, organize, follow through</p><h2 className="max-w-2xl font-serif text-3xl leading-tight text-stone-950 sm:text-4xl">A plan that connects your research to the trip itself.</h2></div><button onClick={() => navigate(user ? "/trips" : "/login")} className="border-b border-stone-900 pb-1 text-sm font-medium text-stone-900">Build your plan →</button></div><div className="mt-8 grid gap-4 md:grid-cols-3">{[["Find", "Search current places in Maps for a destination you entered."], ["Arrange", "Group places by destination and day, in the order you want to visit them."], ["Follow through", "Save source links, cost estimates, notes and a shared checklist."]].map(([title, copy]) => <div key={title} className="border border-stone-200 p-5"><h3 className="font-medium">{title}</h3><p className="mt-2 text-sm leading-6 text-stone-600">{copy}</p></div>)}</div></section>
+  </>;
+}
