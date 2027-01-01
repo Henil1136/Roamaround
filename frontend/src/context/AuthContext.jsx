@@ -43,8 +43,14 @@ export function AuthProvider({ children }) {
     return u;
   };
 
+  const updateProfile = async (updates) => {
+    const updated = await authAPI.update(updates);
+    setUser(updated);
+    return updated;
+  };
+
   return (
-    <AuthCtx.Provider value={{ user, loading, login, register, logout }}>
+    <AuthCtx.Provider value={{ user, loading, login, register, logout, updateProfile }}>
       {children}
     </AuthCtx.Provider>
   );

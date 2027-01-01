@@ -3,6 +3,44 @@ const Trip = require("../models/Trip");
 
 const makeShareSlug = () => crypto.randomBytes(8).toString("base64url");
 
+exports.searchPlaces = async (req, res, next) => {
+  try {
+    const query = String(req.query.q || "").trim();
+    if (query.length < 3 || query.length > 200) {
+      return res.status(400).json({ message: "Search must be between 3 and 200 characters." });
+    }
+    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+    if (!apiKey) return res.status(503).json({ message: "Place search is not configured yet. Add GOOGLE_MAPS_API_KEY to the backend environment." });
+
+    const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": apiKey,
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress",
+      },
+      body: JSON.stringify({ textQuery: query, maxResultCount: 8 }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) {
+      const providerError = await response.json().catch(() => ({}));
+      const status = response.status === 429 ? 429 : 502;
+      return res.status(status).json({ message: providerError.error?.message || "Place search is temporarily unavailable." });
+    }
+    const data = await response.json();
+    res.json((data.places || []).map((place) => ({
+      id: place.id,
+      name: place.displayName?.text || "Unnamed place",
+      address: place.formattedAddress || "",
+    })));
+  } catch (error) {
+    if (error.name === "TimeoutError" || error.name === "AbortError") {
+      return res.status(504).json({ message: "Place search took too long. Try again." });
+    }
+    next(error);
+  }
+};
+
 exports.getTrips = async (req, res, next) => {
   try {
     const trips = await Trip.find({ user: req.user._id }).sort({ createdAt: -1 });

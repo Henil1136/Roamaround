@@ -55,6 +55,7 @@ export const authAPI = {
 
 export const tripsAPI = {
   list: () => request("GET", "/trips"),
+  searchPlaces: (query) => request("GET", `/trips/places/search?q=${encodeURIComponent(query)}`),
   create: (body) => request("POST", "/trips", body),
   update: (id, body) => request("PUT", `/trips/${id}`, body),
   delete: (id) => request("DELETE", `/trips/${id}`),
@@ -69,4 +70,23 @@ export const tripsAPI = {
 
 export const sharedTripsAPI = {
   get: (slug) => request("GET", `/shared/${encodeURIComponent(slug)}`),
+};
+
+export const exploreAPI = {
+  saved: () => request("GET", "/explore/saved"),
+  search: (query, category, location) => {
+    const params = new URLSearchParams({ q: query, category });
+    if (location) { params.set("lat", String(location.latitude)); params.set("lng", String(location.longitude)); }
+    return request("GET", `/explore/search?${params}`);
+  },
+  likePlace: (placeId) => request("POST", `/explore/${encodeURIComponent(placeId)}/like`),
+  savePlace: (placeId) => request("POST", `/explore/${encodeURIComponent(placeId)}/save`),
+  reviews: (placeId) => request("GET", `/explore/${encodeURIComponent(placeId)}/reviews`),
+  createReview: (placeId, body) => request("POST", `/explore/${encodeURIComponent(placeId)}/reviews`, body),
+  likeReview: (reviewId) => request("POST", `/explore/reviews/${encodeURIComponent(reviewId)}/like`),
+  reportReview: (reviewId) => request("POST", `/explore/reviews/${encodeURIComponent(reviewId)}/report`),
+};
+
+export const assistantAPI = {
+  chat: (message, history) => request("POST", "/assistant/chat", { message, history }),
 };

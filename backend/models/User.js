@@ -30,6 +30,9 @@ const userSchema = new mongoose.Schema(
     currency: { type: String, default: "USD" },
     travelStyle: { type: String, default: "Explorer" },
     budgetLevel: { type: String, default: "Mid-range" },
+    interests: [{ type: String, enum: ["food", "cafes", "culture", "nature", "nightlife", "shopping", "history", "arts", "family", "wellness", "local-life"] }],
+    likedPlaceIds: [{ type: String, trim: true, maxlength: 300 }],
+    savedPlaceIds: [{ type: String, trim: true, maxlength: 300 }],
     savedDestinations: [
       {
         cityId: Number,

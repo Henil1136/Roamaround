@@ -6,6 +6,7 @@ const router = express.Router();
 router.use(protect);
 
 router.route("/").get(trips.getTrips).post(trips.createTrip);
+router.get("/places/search", trips.searchPlaces);
 router.route("/:id").put(trips.updateTrip).delete(trips.deleteTrip);
 router.post("/:id/notes", trips.addNote);
 router.delete("/:id/notes/:noteId", trips.deleteNote);

@@ -74,6 +74,8 @@ validateEnvironment(process.env);
 const authRoutes = require("./routes/auth");
 const tripRoutes = require("./routes/trips");
 const sharedRoutes      = require("./routes/shared");
+const exploreRoutes = require("./routes/explore");
+const assistantRoutes = require("./routes/assistant");
 
 // MongoDB connects before the server accepts requests.
 const app = express();
@@ -157,6 +159,8 @@ if (process.env.NODE_ENV === "production") {
 app.use("/api/auth", authRoutes);
 app.use("/api/trips", tripRoutes);
 app.use("/api/shared",      sharedRoutes);
+app.use("/api/explore", exploreRoutes);
+app.use("/api/assistant", assistantRoutes);
 
 // ── SPA fallback (production) — let React Router handle frontend routes ──
 if (process.env.NODE_ENV === "production") {

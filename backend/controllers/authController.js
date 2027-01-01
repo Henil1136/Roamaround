@@ -149,6 +149,14 @@ exports.updateProfile = async (req, res, next) => {
       }
     });
 
+    if (req.body.interests !== undefined) {
+      const allowedInterests = new Set(["food", "cafes", "culture", "nature", "nightlife", "shopping", "history", "arts", "family", "wellness", "local-life"]);
+      if (!Array.isArray(req.body.interests) || req.body.interests.length > allowedInterests.size || req.body.interests.some((interest) => !allowedInterests.has(interest))) {
+        return res.status(400).json({ message: "Choose valid interests." });
+      }
+      updates.interests = [...new Set(req.body.interests)];
+    }
+
     // Don't allow email changes through profile update for security
     if (req.body.email && req.body.email !== req.user.email) {
       return res.status(400).json({ message: "Email cannot be changed directly" });

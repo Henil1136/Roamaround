@@ -9,6 +9,10 @@ const activitySchema = new mongoose.Schema(
     cost: { type: Number, default: 0 },
     duration: Number,
     day: { type: Number, min: 1 },
+    scheduledDate: { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },
+    startTime: { type: String, match: /^(?:[01]\d|2[0-3]):[0-5]\d$/ },
+    order: { type: Number, default: 0 },
+    providerPlaceId: { type: String, trim: true, maxlength: 300 },
     url: { type: String, trim: true, maxlength: 2048 },
   },
   { _id: true }
